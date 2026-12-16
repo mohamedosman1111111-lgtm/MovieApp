@@ -10,9 +10,10 @@ class CustomTextField extends StatelessWidget {
   final bool isSearch;
   final void Function(String controllerText)? onChanged;
   final TextEditingController? controller;
-  void Function(String query) ?getController;
+  final void Function(String query)? getController;
+  final String? Function(String?)? validator;
 
-  CustomTextField({
+  const CustomTextField({
     super.key,
     required this.hintText,
     this.prefixIcon,
@@ -22,16 +23,18 @@ class CustomTextField extends StatelessWidget {
     this.isSearch = false,
     this.onChanged,
     this.controller,
-    this.getController
+    this.getController,
+    this.validator,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       cursorColor: Colors.white,
       obscureText: isPassword,
       onChanged: onChanged,
-      controller:controller,
+      validator: validator,
+      controller: controller,
       style: const TextStyle(color: ColorManager.white),
       decoration: InputDecoration(
         hintText: hintText,
@@ -44,6 +47,26 @@ class CustomTextField extends StatelessWidget {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: ColorManager.primaryYellow, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: ColorManager.red, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: ColorManager.red, width: 1.5),
+        ),
+        errorStyle: const TextStyle(
+          color: ColorManager.red,
+          fontSize: 12,
         ),
       ),
     );

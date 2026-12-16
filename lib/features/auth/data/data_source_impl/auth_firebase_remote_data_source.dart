@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:injectable/injectable.dart';
 import 'package:movie/core/resources/constants_manager.dart';
 import 'package:movie/features/auth/data/data_source/auth_remote_data_source.dart';
@@ -21,9 +22,14 @@ class AuthFirebaseRemoteDataSource implements AuthRemoteDataSource{
         name: parameter.name,
         phone: parameter.phone
     );
-    await FirebaseFirestore.instance.
-    collection(AppConstants.usersCollection).
-    doc(model.uid).set(model.toFirestore());
+  try  {
+      await FirebaseFirestore.instance.
+      collection(AppConstants.usersCollection).
+      doc(model.uid).set(model.toFirestore()).
+      timeout(Duration(seconds: 3));
+    }catch(e) {
+    debugPrint('Firestore write error/timeout: $e');
+  }
     return model;
 
   }
@@ -34,9 +40,12 @@ class AuthFirebaseRemoteDataSource implements AuthRemoteDataSource{
        email: parameter.email,
        password:parameter.password
    );
-   final doc= await FirebaseFirestore.instance.
-   collection(AppConstants.usersCollection).
-   doc(userCredential.user!.uid).get();
+
+     final doc = await FirebaseFirestore.instance.
+     collection(AppConstants.usersCollection).
+     doc(userCredential.user!.uid).get();
+
+
    return UserModel.fromFirestore(doc);
 
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:movie/core/errors/auth_failure.dart';
@@ -14,14 +15,29 @@ class AuthViewModel extends Cubit<AuthState>{
 
   void register(RegisterParameter parameter)async{
     emit(AuthLoading());
-    var result=await registerUseCase.invoke(parameter);
-    result.fold((user){emit(AuthSuccess(user: user));}, (failure){emit(AuthError(failure: failure));});
+   try {var result=await registerUseCase.invoke(parameter);
+    result.fold((user){emit(AuthSuccess(user: user));
+      }, (failure) {emit(AuthError(failure: failure));
+    });
+  }catch(exception){
+     debugPrint('UnExpected Error: $exception');
+     emit(AuthError(failure: UnKnownFailure()));
+   }
   }
 
   void login(LoginParameter parameter)async{
     emit(AuthLoading());
-    var result=await loginUseCase.invoke(parameter);
-    result.fold((user){emit(AuthSuccess(user: user));}, (failure){emit(AuthError(failure: failure));});
+   try {
+      var result = await loginUseCase.invoke(parameter);
+      result.fold((user) {
+        emit(AuthSuccess(user: user));
+      }, (failure) {
+        emit(AuthError(failure: failure));
+      });
+    }catch(exception){
+     debugPrint('UnExpected Error: $exception');
+     emit(AuthError(failure: UnKnownFailure()));
+   }
   }
 
 
@@ -33,6 +49,7 @@ class AuthLoading extends AuthState {}
 class AuthSuccess extends AuthState {
    UserEntity user;
   AuthSuccess({required this.user});
+
 }
 class AuthError extends AuthState {
    AuthFailure failure;
